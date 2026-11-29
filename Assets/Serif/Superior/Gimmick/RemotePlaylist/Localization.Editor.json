@@ -1,0 +1,18 @@
+{
+  "en": {
+    "arksrt.remotePlaylist.name": "YamaPlayer_Remote_Playlist_Support",
+    "arksrt.remotePlaylist.description": "Load playlists from a text URL into the player"
+  },
+  "ja": {
+    "arksrt.remotePlaylist.name": "YamaPlayer_Remote_Playlist_Support",
+    "arksrt.remotePlaylist.description": "テキスト URL からプレイリストを読み込みます"
+  },
+  "zh-CN": {
+    "arksrt.remotePlaylist.name": "YamaPlayer_Remote_Playlist_Support",
+    "arksrt.remotePlaylist.description": "从远程文本载入歌单与曲目"
+  },
+  "zh-TW": {
+    "arksrt.remotePlaylist.name": "YamaPlayer_Remote_Playlist_Support",
+    "arksrt.remotePlaylist.description": "從遠端文字載入歌單與曲目"
+  }
+}

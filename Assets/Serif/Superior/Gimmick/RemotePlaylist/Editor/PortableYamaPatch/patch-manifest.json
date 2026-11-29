@@ -1,0 +1,130 @@
+{
+  "formatVersion": 1,
+  "package": "net.kwxxw.yama-stream",
+  "version": "2.0.0-beta.7",
+  "files": [
+    {
+      "path": "Runtime/Internal/Playlist/Playlist.cs",
+      "beforeSha256": "feeda339fb1e306a1973866215bd098553ad307e95e59351053960ca6101dd1d",
+      "afterSha256": "3cfc057c1e32b90372f56fbb4561489f87894f8c96336c83c4750f0d99e37691",
+      "edits": [
+        {
+          "offset": 703,
+          "remove": 0,
+          "insert": "      if (_urls == null) _urls = new VRCUrl[0];\n      if (_titles == null) _titles = new string[0];\n      if (_videoPlayerTypes == null) _videoPlayerTypes = new VideoPlayerType[0];\n\n"
+        },
+        {
+          "offset": 833,
+          "remove": 86,
+          "insert": "        var playerType = i < _videoPlayerTypes.Length ? _videoPlayerTypes[i] : (VideoPlayerType)0;\n        var title = i < _titles.Length && _titles[i] != null ? _titles[i] : string.Empty;\n        var url = i < _urls.Length ? _urls[i] : VRCUrl.Empty;\n        _tracks[i] = TrackUtils.NewTrack(playerType, title, url);\n"
+        },
+        {
+          "offset": 934,
+          "remove": 0,
+          "insert": "    /// <summary>\n    /// Rebuild runtime tracks (e.g. remote playlist loader). Replaces titles/urls and refreshes TrackCount for native UI.\n    /// </summary>\n    public void RebuildTracks(VideoPlayerType[] types, string[] titles, VRCUrl[] urls)\n    {\n      _videoPlayerTypes = types != null ? types : new VideoPlayerType[0];\n      _titles = titles != null ? titles : new string[0];\n      _urls = urls != null ? urls : new VRCUrl[0];\n      _initialized = true;\n      GenerateTracks();\n    }\n\n    public void SetPlaylistName(string playlistName)\n    {\n      _playlistName = playlistName != null ? playlistName : string.Empty;\n    }\n\n"
+        }
+      ]
+    },
+    {
+      "path": "Runtime/Internal/UI/UIController.cs",
+      "beforeSha256": "54cf65c2951f4ce384fa9b27e5ee5572021901e76da5bcc2af79e6ad5f1be0b3",
+      "afterSha256": "a585e51eba54134a8fffd9496f620750f05ce98a58c6e99110f3fcd5d62937a3",
+      "edits": [
+        {
+          "offset": 7585,
+          "remove": 0,
+          "insert": "    // Per-frame text caches. The Update() below used to rebuild both tooltip strings on every\r\n    // frame even when nothing changed, which allocated garbage on all instances every frame.\r\n    private int _lastVolumeTooltipPercent = int.MinValue;\r\n    private float _lastTooltipSeekSeconds = float.NaN;\r\n    private string _lastTooltipFormat;\r\n    private bool _lastTooltipVisible;\r\n\r\n"
+        },
+        {
+          "offset": 8438,
+          "remove": 88,
+          "insert": "        int percent = (int)Mathf.Ceil(_volumeSliderHelper.Percent * 100f);\r\n        if (percent != _lastVolumeTooltipPercent)\r\n        {\r\n          _lastVolumeTooltipPercent = percent;\r\n          _volumeTooltipText.text = $\"{percent}%\";\r\n        }\r\n"
+        },
+        {
+          "offset": 26933,
+          "remove": 64,
+          "insert": "      if (showTooltip != _lastTooltipVisible)\r\n      {\r\n        _lastTooltipVisible = showTooltip;\r\n        _progressSliderHelper.gameObject.SetActive(showTooltip);\r\n      }\r\n"
+        },
+        {
+          "offset": 27034,
+          "remove": 0,
+          "insert": "      // Only re-format when the hovered seek position or the time format actually changed.\r\n"
+        },
+        {
+          "offset": 27113,
+          "remove": 162,
+          "insert": "      var format = _controller.TimeFormat;\r\n      if (seekSeconds == _lastTooltipSeekSeconds && format == _lastTooltipFormat) return;\r\n      _lastTooltipSeekSeconds = seekSeconds;\r\n      _lastTooltipFormat = format;\r\n"
+        },
+        {
+          "offset": 27277,
+          "remove": 0,
+          "insert": "      var tooltipText = float.IsInfinity(seekSeconds) || float.IsNaN(seekSeconds) ? \"Live\" : TimeSpan.FromSeconds(seekSeconds).ToString(format);\r\n\r\n"
+        },
+        {
+          "offset": 36462,
+          "remove": 77,
+          "insert": "    public override void AfterPlaylistsUpdated()\r\n    {\r\n      GeneratePlaylistView();\r\n      GeneratePlaylistTracks();\r\n    }\r\n"
+        }
+      ]
+    },
+    {
+      "path": "Runtime/Internal/UI/UIController.Playlist.cs",
+      "beforeSha256": "e3c655d77cbbf6c1654799413da9cfc8c059307cf252fc7dd6a7d3c2833a7fe8",
+      "afterSha256": "9d13e8c31ad5f5068a9638599c0546b0aea4c050cc4a57deed2086d3a7813d0b",
+      "edits": [
+        {
+          "offset": 1038,
+          "remove": 0,
+          "insert": "    /// <summary>\n    /// Count playlists that have at least one track (empty / remote placeholders stay hidden).\n    /// </summary>\n    private int CountVisiblePlaylists()\n    {\n      if (!Utilities.IsValid(_controller) || _controller.Playlists == null) return 0;\n      int visible = 0;\n      var playlists = _controller.Playlists;\n      for (int i = 0; i < playlists.Length; i++)\n      {\n        var pl = playlists[i];\n        if (Utilities.IsValid(pl) && pl.TrackCount > 0) visible++;\n      }\n      return visible;\n    }\n\n    /// <summary>\n    /// Map UI list index (0..visible-1) → real index in Controller.Playlists.\n    /// </summary>\n    private int MapVisiblePlaylistIndex(int visibleIndex)\n    {\n      if (visibleIndex < 0 || !Utilities.IsValid(_controller) || _controller.Playlists == null) return -1;\n      int found = 0;\n      var playlists = _controller.Playlists;\n      for (int i = 0; i < playlists.Length; i++)\n      {\n        var pl = playlists[i];\n        if (!Utilities.IsValid(pl) || pl.TrackCount <= 0) continue;\n        if (found == visibleIndex) return i;\n        found++;\n      }\n      return -1;\n    }\n\n"
+        },
+        {
+          "offset": 1143,
+          "remove": 102,
+          "insert": "      // Hide empty playlists / remote placeholders from the list\n      _playlistsListScroll.SetUp(CountVisiblePlaylists(), this, nameof(UpdatePlaylistsContent));\n"
+        },
+        {
+          "offset": 1505,
+          "remove": 0,
+          "insert": "        int realIndex = MapVisiblePlaylistIndex(_playlistsListScroll.Indexes[i]);\n        if (realIndex < 0 || realIndex >= _controller.Playlists.Length) continue;\n\n"
+        },
+        {
+          "offset": 1593,
+          "remove": 79,
+          "insert": "        var playlist = _controller.Playlists[realIndex];\n"
+        },
+        {
+          "offset": 1836,
+          "remove": 93,
+          "insert": "            name.text = playlist.PlaylistName;\n"
+        },
+        {
+          "offset": 2354,
+          "remove": 120,
+          "insert": "        // Click must select the real playlist index, not the filtered UI index\n        if (Utilities.IsValid(trigger)) trigger.SetProgramVariable(\"_variableObject\", realIndex);\n"
+        },
+        {
+          "offset": 3163,
+          "remove": 102,
+          "insert": "      _playlistsListScroll.SetUp(CountVisiblePlaylists(), this, nameof(UpdatePlaylistsContent));\n"
+        }
+      ]
+    },
+    {
+      "path": "Editor/Playlist/PlaylistBuildProcess.cs",
+      "beforeSha256": "f28df123c248f6d10d4c93c663db458e08e47281b15ff59b73ed6e2d2ff54993",
+      "afterSha256": "450f66910c1faa2fb5f2e380c2c2b9e2da139dff991d50dc6dbb39bb9b2dac24",
+      "edits": [
+        {
+          "offset": 1049,
+          "remove": 117,
+          "insert": "        // Allow empty tracks (remote playlist placeholders start empty and fill at runtime)\n        if (item == null || !item.gameObject.activeSelf || item.tracks == null) continue;\n"
+        },
+        {
+          "offset": 1350,
+          "remove": 280,
+          "insert": "          var tracks = item.tracks;\n          var videoPlayerTypes = tracks.Length == 0\n            ? new VideoPlayerType[0]\n            : tracks.Select(track => track.playerType).ToArray();\n          var titles = tracks.Length == 0\n            ? new string[0]\n            : tracks.Select(track => track.title ?? string.Empty).ToArray();\n          var urls = tracks.Length == 0\n            ? new VRCUrl[0]\n            : tracks.Select(track => new VRCUrl(track.url ?? string.Empty)).ToArray();\n"
+        }
+      ]
+    }
+  ]
+}
